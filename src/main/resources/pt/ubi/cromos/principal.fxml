@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.image.ImageView?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="pt.ubi.cromos.Controlador" styleClass="app">
+ <top>
+  <VBox spacing="18" styleClass="cabecalho">
+   <padding><Insets top="22" right="26" bottom="18" left="26"/></padding>
+   <HBox alignment="CENTER_LEFT" spacing="16">
+    <VBox spacing="4" HBox.hgrow="ALWAYS"><Label text="G18  /  COLEÇÃO PESSOAL" styleClass="eyebrow"/><Label text="Os meus cromos" styleClass="titulo"/><Label text="Cada exemplar, uma história. Organiza, encontra e acompanha a tua coleção." styleClass="subtitulo"/></VBox>
+    <Button text="Como utilizar" onAction="#ajuda" styleClass="secundario"/>
+   </HBox>
+   <HBox spacing="16">
+    <VBox styleClass="indicador" HBox.hgrow="ALWAYS"><Label text="EXEMPLARES REGISTADOS" styleClass="legenda"/><Label fx:id="total" styleClass="valor"/></VBox>
+    <VBox styleClass="indicador" HBox.hgrow="ALWAYS"><Label text="DISPONÍVEIS" styleClass="legenda"/><Label fx:id="disponiveis" styleClass="valor"/></VBox>
+    <VBox styleClass="indicador" HBox.hgrow="ALWAYS"><Label text="EMPRESTADOS" styleClass="legenda"/><Label fx:id="emprestados" styleClass="valor"/></VBox>
+    <VBox styleClass="indicador" HBox.hgrow="ALWAYS"><Label text="DESAPARECIDOS" styleClass="legenda"/><Label fx:id="desaparecidos" styleClass="valor"/></VBox>
+   </HBox>
+  </VBox>
+ </top>
+ <center>
+  <TabPane fx:id="paginas" tabClosingPolicy="UNAVAILABLE">
+   <tabs>
+    <Tab text="Catálogo">
+     <SplitPane dividerPositions="0.70">
+      <items>
+       <VBox spacing="12" styleClass="painel">
+        <Label text="A tua coleção" styleClass="seccao"/>
+        <TextField fx:id="pesquisa" promptText="Pesquisar nome, coleção, número ou localização…" onAction="#filtrar"/>
+        <HBox spacing="8" alignment="CENTER_LEFT"><ComboBox fx:id="filtroCategoria" prefWidth="150"/><ComboBox fx:id="filtroEstado" prefWidth="145"/><CheckBox fx:id="soRepetidos" text="Repetidos"/><Button fx:id="pesquisar" text="Pesquisar" onAction="#filtrar"/><Button text="Limpar" onAction="#limparFiltros" styleClass="secundario"/></HBox>
+        <TableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
+        <FlowPane hgap="8" vgap="8"><Button text="Inspecionar" onAction="#inspecionar"/><Button text="Editar" onAction="#editar"/><Button text="Emprestar" onAction="#emprestar"/><Button text="Devolver" onAction="#devolver"/><Button text="Desaparecimento" onAction="#desaparecer" styleClass="secundario"/><Button text="Recuperar" onAction="#recuperar" styleClass="secundario"/></FlowPane>
+        <Label text="Seleciona um exemplar para realizar uma operação. Desliza a tabela para ver todos os campos." wrapText="true" styleClass="nota"/>
+       </VBox>
+       <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+        <content><VBox spacing="9" styleClass="formulario">
+         <Label fx:id="tituloFormulario" styleClass="seccao"/><Label text="* Campos obrigatórios · Um registo por exemplar" styleClass="nota" wrapText="true"/>
+         <Label text="Nome / personagem *"/><TextField fx:id="nome" promptText="Ex.: Jogador ou personagem"/>
+         <Label text="Coleção / edição *"/><TextField fx:id="colecao" promptText="Ex.: Liga Portugal 2026/27"/>
+         <Label text="Número do cromo *"/><TextField fx:id="numero" promptText="Ex.: 042 ou A12"/>
+         <Label text="Categoria *"/><TextField fx:id="categoria" promptText="Ex.: Futebol, animais, cinema"/>
+         <Label text="Conservação *"/><ComboBox fx:id="conservacao" maxWidth="Infinity"/>
+         <Label text="Localização habitual *"/><TextField fx:id="localizacao" promptText="Ex.: Álbum azul, página 12"/>
+         <Label text="Origem da aquisição *"/><TextField fx:id="origem" promptText="Compra, oferta ou troca — indica a origem"/>
+         <Label text="Preço de aquisição (€) *"/><TextField fx:id="preco"/>
+         <Label text="Data de aquisição *"/><DatePicker fx:id="aquisicao" maxWidth="Infinity"/>
+         <Label text="Notas"/><TextArea fx:id="notas" prefRowCount="3" wrapText="true"/>
+         <Button fx:id="guardar" text="Adicionar exemplar" onAction="#guardarCromo" maxWidth="Infinity"/>
+         <Button text="Limpar / nova aquisição" onAction="#novo" maxWidth="Infinity" styleClass="secundario"/>
+        </VBox></content>
+       </ScrollPane>
+      </items>
+     </SplitPane>
+    </Tab>
+    <Tab text="Ficha do cromo" fx:id="ficha" onSelectionChanged="#atualizarFicha">
+     <ScrollPane fitToWidth="true">
+      <VBox spacing="14" styleClass="painel">
+       <Label fx:id="tituloFicha" styleClass="seccao" wrapText="true"/>
+       <HBox spacing="24">
+        <VBox spacing="10">
+         <ImageView fx:id="fotoFicha" fitWidth="280" fitHeight="300" preserveRatio="true"/>
+         <Button fx:id="botaoFoto" onAction="#escolherFotografia"/>
+        </VBox>
+        <GridPane fx:id="camposFicha" hgap="16" vgap="8" HBox.hgrow="ALWAYS"/>
+       </HBox>
+      </VBox>
+     </ScrollPane>
+    </Tab>
+    <Tab text="Empréstimos"><VBox spacing="14" styleClass="painel"><Label text="Empréstimos e devoluções" styleClass="seccao"/><Label text="O ID liga cada empréstimo ao exemplar do catálogo. Os registos devolvidos permanecem no histórico." wrapText="true" styleClass="nota"/><TableView fx:id="tabelaEmprestimos" VBox.vgrow="ALWAYS"/><Button text="Devolver empréstimo selecionado" onAction="#devolverEmprestimo"/></VBox></Tab>
+    <Tab text="Histórico"><VBox spacing="14" styleClass="painel"><Label text="O percurso de cada exemplar" styleClass="seccao"/><Label text="Aquisições, edições, empréstimos, devoluções, desaparecimentos e recuperações." styleClass="nota" wrapText="true"/><TableView fx:id="tabelaHistorico" VBox.vgrow="ALWAYS"/></VBox></Tab>
+   </tabs>
+  </TabPane>
+ </center>
+ <bottom><VBox spacing="4" styleClass="rodape"><Label fx:id="mensagem" text="Pronto. As alterações são guardadas automaticamente." wrapText="true"/><Label fx:id="ficheiroLabel" styleClass="nota" wrapText="true"/></VBox></bottom>
+</BorderPane>
